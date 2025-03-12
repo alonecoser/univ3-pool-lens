@@ -1,0 +1,23 @@
+{
+  "name": "univ3-pool-lens",
+  "version": "0.1.0",
+  "description": "A toolkit for inspecting Uniswap V3 pools",
+  "main": "dist/index.js",
+  "bin": {
+    "lens": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "ts-node src/cli.ts",
+    "start": "node dist/cli.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ethers": "^6.11.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.0"
+  }
+}
