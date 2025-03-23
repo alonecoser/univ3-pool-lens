@@ -22,6 +22,10 @@ export interface TokenInfo {
   decimals: number;
 }
 
+// Pools deployed by the canonical V3 factory only ever use 100, 500, 3000, or 10000.
+// Custom-deployed pools can technically use anything; we validate but don't reject.
+const KNOWN_FEE_TIERS = new Set([100, 500, 3000, 10000]);
+
 export async function readImmutables(
   provider: JsonRpcProvider,
   pool: string,
@@ -33,11 +37,16 @@ export async function readImmutables(
     c.fee(),
     c.tickSpacing(),
   ]);
+  const feeNum = Number(fee);
+  if (!KNOWN_FEE_TIERS.has(feeNum)) {
+    // Not a deal-breaker — could be a custom pool. Just leave a breadcrumb.
+    process.stderr.write(`note: pool ${pool} reports unusual fee tier ${feeNum}\n`);
+  }
   return {
     address: pool,
     token0,
     token1,
-    fee: Number(fee),
+    fee: feeNum,
     tickSpacing: Number(tickSpacing),
   };
 }
