@@ -24,6 +24,31 @@ export function tickToPrice(tick: number): number {
 }
 
 /**
+ * Convert a "human readable" price to a tick, accounting for token decimals.
+ *
+ * In V3, the price stored at the pool level is token1 per token0 in *raw* units.
+ * If you want to express price as e.g. USDC per WETH, you need to bake in the
+ * decimal difference. This helper does that for you.
+ */
+export function humanPriceToTick(
+  price: number,
+  decimalsToken0: number,
+  decimalsToken1: number,
+): number {
+  const adjusted = price * 10 ** (decimalsToken1 - decimalsToken0);
+  return priceToTick(adjusted);
+}
+
+export function tickToHumanPrice(
+  tick: number,
+  decimalsToken0: number,
+  decimalsToken1: number,
+): number {
+  const raw = tickToPrice(tick);
+  return raw / 10 ** (decimalsToken1 - decimalsToken0);
+}
+
+/**
  * Round a tick to the nearest tick that's usable for the given spacing.
  * Uniswap V3 only allows positions to start/end on multiples of tickSpacing.
  */
