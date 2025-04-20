@@ -1,5 +1,6 @@
-import { Contract, JsonRpcProvider } from "ethers";
+import { Contract, Interface, JsonRpcProvider } from "ethers";
 import { UNISWAP_V3_POOL_ABI } from "../abi/UniswapV3Pool";
+import { buildCall, multiStaticCall } from "../util/multicall";
 
 export interface TickLiquidity {
   tick: number;
@@ -36,6 +37,42 @@ export async function readTickRange(
       });
     }
   }
+  return out;
+}
+
+/**
+ * Same as readTickRange but uses Multicall3 to bulk-read.
+ * Cheaper for ranges spanning more than a handful of spacings.
+ */
+export async function readTickRangeBatched(
+  provider: JsonRpcProvider,
+  pool: string,
+  from: number,
+  to: number,
+  spacing: number,
+): Promise<TickLiquidity[]> {
+  if (from > to) throw new Error("from must be <= to");
+  const iface = new Interface(UNISWAP_V3_POOL_ABI);
+  const calls = [];
+  for (let t = from; t <= to; t += spacing) {
+    calls.push({ tick: t, call: buildCall(iface, pool, "ticks", [t]) });
+  }
+  const decoded = await multiStaticCall(
+    provider,
+    calls.map((c) => c.call),
+  );
+  const out: TickLiquidity[] = [];
+  decoded.forEach((d, i) => {
+    if (!d) return;
+    const arr = d as unknown[];
+    if (!arr[7]) return; // not initialized
+    out.push({
+      tick: calls[i].tick,
+      liquidityGross: BigInt(arr[0] as bigint | string),
+      liquidityNet: BigInt(arr[1] as bigint | string),
+      initialized: true,
+    });
+  });
   return out;
 }
 
