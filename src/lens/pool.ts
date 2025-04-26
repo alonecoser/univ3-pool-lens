@@ -72,3 +72,15 @@ export async function readToken(
   const [symbol, decimals] = await Promise.all([c.symbol(), c.decimals()]);
   return { address, symbol, decimals: Number(decimals) };
 }
+
+/** Read both tokens of a pool in one shot. */
+export async function readBothTokens(
+  provider: JsonRpcProvider,
+  immut: PoolImmutables,
+): Promise<{ token0: TokenInfo; token1: TokenInfo }> {
+  const [token0, token1] = await Promise.all([
+    readToken(provider, immut.token0),
+    readToken(provider, immut.token1),
+  ]);
+  return { token0, token1 };
+}
