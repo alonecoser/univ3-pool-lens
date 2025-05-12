@@ -2,41 +2,52 @@
 import "dotenv/config";
 
 import { getProvider, SupportedChain } from "./chain/provider";
-import { readImmutables, readState, readBothTokens } from "./lens/pool";
-import { sqrtPriceX96ToPrice } from "./lens/ticks";
+import { poolCommand } from "./commands/pool";
 
 function usage(): never {
-  process.stderr.write(`usage: lens <pool-address> [--chain mainnet|arbitrum|base|optimism|polygon]\n`);
+  process.stderr.write(
+    `usage:
+  lens pool <address> [--chain CHAIN] [--json]
+
+chains: mainnet, arbitrum, base, optimism, polygon
+`,
+  );
   process.exit(1);
 }
 
-async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
+interface ParsedArgs {
+  cmd: string;
+  pos: string[];
+  chain: SupportedChain;
+  json: boolean;
+}
+
+function parse(argv: string[]): ParsedArgs {
   if (argv.length === 0) usage();
-
-  let pool: string | null = null;
+  const cmd = argv[0];
+  const pos: string[] = [];
   let chain: SupportedChain = "mainnet";
-  for (let i = 0; i < argv.length; i++) {
+  let json = false;
+  for (let i = 1; i < argv.length; i++) {
     if (argv[i] === "--chain") chain = argv[++i] as SupportedChain;
-    else if (!pool) pool = argv[i];
+    else if (argv[i] === "--json") json = true;
+    else pos.push(argv[i]);
   }
-  if (!pool) usage();
+  return { cmd, pos, chain, json };
+}
 
-  const provider = getProvider(chain);
-  const immut = await readImmutables(provider, pool);
-  const state = await readState(provider, pool);
-  const { token0, token1 } = await readBothTokens(provider, immut);
+async function main(): Promise<void> {
+  const args = parse(process.argv.slice(2));
+  const provider = getProvider(args.chain);
 
-  const rawPrice = sqrtPriceX96ToPrice(state.sqrtPriceX96);
-  const decimalAdjusted = rawPrice / 10 ** (token1.decimals - token0.decimals);
-
-  console.log(`pool          ${pool}`);
-  console.log(`chain         ${chain}`);
-  console.log(`pair          ${token0.symbol} / ${token1.symbol}`);
-  console.log(`fee           ${immut.fee / 10000}%`);
-  console.log(`tick          ${state.tick}`);
-  console.log(`price         ${decimalAdjusted.toPrecision(8)} ${token1.symbol} per ${token0.symbol}`);
-  console.log(`liquidity     ${state.liquidity.toString()}`);
+  switch (args.cmd) {
+    case "pool":
+      if (args.pos.length === 0) usage();
+      await poolCommand(provider, { pool: args.pos[0], json: args.json });
+      break;
+    default:
+      usage();
+  }
 }
 
 main().catch((err) => {
