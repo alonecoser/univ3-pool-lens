@@ -2,6 +2,7 @@ import { JsonRpcProvider } from "ethers";
 
 import { readImmutables, readState, readBothTokens } from "../lens/pool";
 import { sqrtPriceX96ToPrice } from "../lens/ticks";
+import { shortAddress } from "../util/format";
 
 export interface PoolCmdOpts {
   pool: string;
@@ -42,7 +43,7 @@ export async function poolCommand(
   }
 
   console.log(`${token0.symbol} / ${token1.symbol}    fee ${immut.fee / 10000}%`);
-  console.log(`address       ${opts.pool}`);
+  console.log(`address       ${shortAddress(opts.pool)}`);
   console.log(`tick          ${state.tick}`);
   console.log(
     `price         ${price.toPrecision(8)} ${token1.symbol} per ${token0.symbol}`,
