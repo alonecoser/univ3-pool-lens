@@ -24,9 +24,14 @@ export async function readTickRange(
   spacing: number,
 ): Promise<TickLiquidity[]> {
   if (from > to) throw new Error("from must be <= to");
+  if (spacing <= 0) throw new Error("spacing must be positive");
+  // Align both ends to spacing — a slightly off-by-one on the upper bound
+  // was occasionally skipping the last tick before this fix.
+  const fromAligned = Math.ceil(from / spacing) * spacing;
+  const toAligned = Math.floor(to / spacing) * spacing;
   const c = new Contract(pool, UNISWAP_V3_POOL_ABI, provider);
   const out: TickLiquidity[] = [];
-  for (let t = from; t <= to; t += spacing) {
+  for (let t = fromAligned; t <= toAligned; t += spacing) {
     const r = await c.ticks(t);
     if (r.initialized) {
       out.push({
