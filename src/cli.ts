@@ -3,11 +3,13 @@ import "dotenv/config";
 
 import { getProvider, SupportedChain } from "./chain/provider";
 import { poolCommand } from "./commands/pool";
+import { rangeCommand } from "./commands/range";
 
 function usage(): never {
   process.stderr.write(
     `usage:
-  lens pool <address> [--chain CHAIN] [--json]
+  lens pool  <address> [--chain CHAIN] [--json]
+  lens range <address> --lower TICK --upper TICK [--chain CHAIN] [--json]
 
 chains: mainnet, arbitrum, base, optimism, polygon
 `,
@@ -20,6 +22,8 @@ interface ParsedArgs {
   pos: string[];
   chain: SupportedChain;
   json: boolean;
+  lower?: number;
+  upper?: number;
 }
 
 function parse(argv: string[]): ParsedArgs {
@@ -28,12 +32,16 @@ function parse(argv: string[]): ParsedArgs {
   const pos: string[] = [];
   let chain: SupportedChain = "mainnet";
   let json = false;
+  let lower: number | undefined;
+  let upper: number | undefined;
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === "--chain") chain = argv[++i] as SupportedChain;
     else if (argv[i] === "--json") json = true;
+    else if (argv[i] === "--lower") lower = Number(argv[++i]);
+    else if (argv[i] === "--upper") upper = Number(argv[++i]);
     else pos.push(argv[i]);
   }
-  return { cmd, pos, chain, json };
+  return { cmd, pos, chain, json, lower, upper };
 }
 
 async function main(): Promise<void> {
@@ -44,6 +52,15 @@ async function main(): Promise<void> {
     case "pool":
       if (args.pos.length === 0) usage();
       await poolCommand(provider, { pool: args.pos[0], json: args.json });
+      break;
+    case "range":
+      if (args.pos.length === 0 || args.lower === undefined || args.upper === undefined) usage();
+      await rangeCommand(provider, {
+        pool: args.pos[0],
+        tickLower: args.lower,
+        tickUpper: args.upper,
+        json: args.json,
+      });
       break;
     default:
       usage();
