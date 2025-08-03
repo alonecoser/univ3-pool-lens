@@ -1,6 +1,7 @@
 import { Contract, JsonRpcProvider } from "ethers";
 import { UNISWAP_V3_POOL_ABI } from "../abi/UniswapV3Pool";
 import { ERC20_ABI } from "../abi/ERC20";
+import { cached } from "../util/cache";
 
 export interface PoolImmutables {
   address: string;
@@ -68,9 +69,12 @@ export async function readToken(
   provider: JsonRpcProvider,
   address: string,
 ): Promise<TokenInfo> {
-  const c = new Contract(address, ERC20_ABI, provider);
-  const [symbol, decimals] = await Promise.all([c.symbol(), c.decimals()]);
-  return { address, symbol, decimals: Number(decimals) };
+  // Token metadata never changes — cache for 30 days.
+  return cached(`erc20:${address.toLowerCase()}`, 30 * 86400, async () => {
+    const c = new Contract(address, ERC20_ABI, provider);
+    const [symbol, decimals] = await Promise.all([c.symbol(), c.decimals()]);
+    return { address, symbol, decimals: Number(decimals) };
+  });
 }
 
 /** Read both tokens of a pool in one shot. */
