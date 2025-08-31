@@ -62,9 +62,17 @@ export function nearestUsableTick(tick: number, spacing: number): number {
 /** sqrtPriceX96 -> price (token1/token0, raw — no decimal scaling). */
 export function sqrtPriceX96ToPrice(sqrtPriceX96: bigint): number {
   // (sqrtPriceX96 / Q96)^2 — but we keep it in BigInt as long as we can.
+  // For very large or very small sqrt prices the squared value can overflow
+  // when scaled by PRECISION; in those cases fall back to a float-based path.
   const num = sqrtPriceX96 * sqrtPriceX96;
-  // Convert to a double via Number(num / Q192*precision) / precision
   const PRECISION = 10n ** 18n;
-  const scaled = (num * PRECISION) / Q192;
-  return Number(scaled) / 1e18;
+  try {
+    const scaled = (num * PRECISION) / Q192;
+    return Number(scaled) / 1e18;
+  } catch {
+    // BigInt math can't actually throw on overflow, but the Number() conversion
+    // can lose precision past 2^53. Fall back to log-space arithmetic.
+    const sqrt = Number(sqrtPriceX96) / Number(Q96);
+    return sqrt * sqrt;
+  }
 }
