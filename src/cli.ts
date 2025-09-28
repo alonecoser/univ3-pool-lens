@@ -4,12 +4,14 @@ import "dotenv/config";
 import { getProvider, SupportedChain } from "./chain/provider";
 import { poolCommand } from "./commands/pool";
 import { rangeCommand } from "./commands/range";
+import { feesCommand } from "./commands/fees";
 
 function usage(): never {
   process.stderr.write(
     `usage:
   lens pool  <address> [--chain CHAIN] [--json]
   lens range <address> --lower TICK --upper TICK [--chain CHAIN] [--json]
+  lens fees  <address> [--window SECONDS] [--chain CHAIN] [--json]
 
 chains: mainnet, arbitrum, base, optimism, polygon
 `,
@@ -24,6 +26,7 @@ interface ParsedArgs {
   json: boolean;
   lower?: number;
   upper?: number;
+  window?: number;
 }
 
 function parse(argv: string[]): ParsedArgs {
@@ -34,14 +37,16 @@ function parse(argv: string[]): ParsedArgs {
   let json = false;
   let lower: number | undefined;
   let upper: number | undefined;
+  let window: number | undefined;
   for (let i = 1; i < argv.length; i++) {
     if (argv[i] === "--chain") chain = argv[++i] as SupportedChain;
     else if (argv[i] === "--json") json = true;
     else if (argv[i] === "--lower") lower = Number(argv[++i]);
     else if (argv[i] === "--upper") upper = Number(argv[++i]);
+    else if (argv[i] === "--window") window = Number(argv[++i]);
     else pos.push(argv[i]);
   }
-  return { cmd, pos, chain, json, lower, upper };
+  return { cmd, pos, chain, json, lower, upper, window };
 }
 
 async function main(): Promise<void> {
@@ -59,6 +64,15 @@ async function main(): Promise<void> {
         pool: args.pos[0],
         tickLower: args.lower,
         tickUpper: args.upper,
+        json: args.json,
+      });
+      break;
+    case "fees":
+      if (args.pos.length === 0) usage();
+      await feesCommand(provider, {
+        pool: args.pos[0],
+        chain: args.chain,
+        windowSeconds: args.window,
         json: args.json,
       });
       break;
