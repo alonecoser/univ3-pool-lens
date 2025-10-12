@@ -18,9 +18,10 @@ const ENV_KEY: Record<SupportedChain, string> = {
 export function getProvider(chain: SupportedChain = "mainnet"): JsonRpcProvider {
   const url = process.env[ENV_KEY[chain]];
   if (!url) {
-    throw new Error(
-      `No RPC URL set for ${chain}. Expected env var ${ENV_KEY[chain]}.`,
-    );
+    const hint = chain === "mainnet"
+      ? "set ETH_RPC_URL in your .env (try Alchemy, Infura, or any other JSON-RPC endpoint)"
+      : `set ${ENV_KEY[chain]} in your .env`;
+    throw new Error(`no RPC URL configured for chain "${chain}" — ${hint}`);
   }
   return new JsonRpcProvider(url);
 }
