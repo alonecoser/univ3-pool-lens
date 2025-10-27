@@ -8,7 +8,13 @@ export interface BatchCall {
   decode: (data: string) => unknown;
 }
 
-const DEFAULT_BATCH_SIZE = 250;
+// Different providers have different limits on call payload size. The default
+// is conservative; bump LENS_MULTICALL_BATCH if you know yours can take more.
+const DEFAULT_BATCH_SIZE = (() => {
+  const env = process.env.LENS_MULTICALL_BATCH;
+  if (env && Number.isFinite(Number(env))) return Math.max(1, Number(env));
+  return 250;
+})();
 
 /**
  * Batch many static calls through Multicall3.
