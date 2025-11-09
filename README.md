@@ -32,6 +32,31 @@ lens pool 0x... --chain arbitrum
 - IL projection for concentrated ranges
 - Crude fee APR estimate from feeGrowthGlobal deltas
 
+## Architecture
+
+```
+                ┌──────────────────────────────────┐
+                │             CLI (cli.ts)         │
+                └────────────────┬─────────────────┘
+                                 │
+         ┌───────────────────────┼───────────────────────┐
+         ▼                       ▼                       ▼
+   commands/pool.ts        commands/range.ts       commands/fees.ts
+         │                       │                       │
+         └───────────┬───────────┴���──────────┬───────────┘
+                     ▼                       ▼
+                lens/* (pool, ticks, liquidity, il, fees)
+                     │
+                     ▼
+              chain/provider + util/multicall + util/cache
+                     │
+                     ▼
+                  ethers.js
+```
+
+The `lens/*` modules know nothing about the CLI or the chain plumbing — they
+take a provider and an address and return data. Commands handle formatting.
+
 ## What's planned
 
 - A `lens range` subcommand for IL/fee tradeoff plots
