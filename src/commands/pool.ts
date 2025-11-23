@@ -22,6 +22,8 @@ export async function poolCommand(
   const price = rawPrice / 10 ** (token1.decimals - token0.decimals);
 
   if (opts.json) {
+    // Pretty-print the JSON for human eyeballing; if anyone wants compact JSON
+    // they can pipe through `jq -c`.
     console.log(
       JSON.stringify(
         {
@@ -34,6 +36,7 @@ export async function poolCommand(
           sqrtPriceX96: state.sqrtPriceX96.toString(),
           liquidity: state.liquidity.toString(),
           price,
+          block: opts.block ?? null,
         },
         null,
         2,
