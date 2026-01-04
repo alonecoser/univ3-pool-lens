@@ -9,7 +9,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "ts-node src/cli.ts",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "test": "ts-node test/ticks.test.ts",
+    "clean": "rm -rf dist .lens-cache"
   },
   "license": "MIT",
   "dependencies": {
