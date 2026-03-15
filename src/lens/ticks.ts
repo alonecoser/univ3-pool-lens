@@ -51,9 +51,17 @@ export function tickToHumanPrice(
 /**
  * Round a tick to the nearest tick that's usable for the given spacing.
  * Uniswap V3 only allows positions to start/end on multiples of tickSpacing.
+ *
+ * Note: ticks can be negative, so use a rounding mode that matches the V3
+ * factory's behavior (round-half-to-nearest, ties away from zero).
  */
 export function nearestUsableTick(tick: number, spacing: number): number {
-  const rounded = Math.round(tick / spacing) * spacing;
+  if (spacing <= 0) throw new Error("spacing must be positive");
+  // Math.round rounds .5 toward +∞ which is fine for positive ticks but
+  // gives the wrong answer for negative ones. Use a sign-aware rounding.
+  const ratio = tick / spacing;
+  const rounded =
+    (ratio >= 0 ? Math.floor(ratio + 0.5) : -Math.floor(-ratio + 0.5)) * spacing;
   if (rounded < MIN_TICK) return rounded + spacing;
   if (rounded > MAX_TICK) return rounded - spacing;
   return rounded;

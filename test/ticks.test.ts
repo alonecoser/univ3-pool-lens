@@ -52,6 +52,7 @@ expect(tickToPrice(0), 1, "tickToPrice(0) -> 1");
 expect(nearestUsableTick(123, 60), 120, "nearestUsableTick(123, 60) -> 120");
 expect(nearestUsableTick(150, 60), 180, "nearestUsableTick(150, 60) -> 180");
 expect(nearestUsableTick(-150, 60), -180, "nearestUsableTick(-150, 60) -> -180");
+expect(nearestUsableTick(-30, 60), -60, "nearestUsableTick(-30, 60) — ties away from zero");
 
 // nearestUsableTick should clamp at MIN_TICK / MAX_TICK
 expect(
