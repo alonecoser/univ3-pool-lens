@@ -50,7 +50,7 @@ function parse(argv: string[]): ParsedArgs {
     else if (argv[i] === "--lower") lower = Number(argv[++i]);
     else if (argv[i] === "--upper") upper = Number(argv[++i]);
     else if (argv[i] === "--window") window = Number(argv[++i]);
-    else if (argv[i] === "--from") fromBlock = Number(argv[++i]);
+    else if (argv[i] === "--from" || argv[i] === "--block") fromBlock = Number(argv[++i]);
     else if (argv[i] === "--to") toBlock = Number(argv[++i]);
     else pos.push(argv[i]);
   }
@@ -64,7 +64,11 @@ async function main(): Promise<void> {
   switch (args.cmd) {
     case "pool":
       if (args.pos.length === 0) usage();
-      await poolCommand(provider, { pool: args.pos[0], json: args.json });
+      await poolCommand(provider, {
+        pool: args.pos[0],
+        block: args.fromBlock,
+        json: args.json,
+      });
       break;
     case "range":
       if (args.pos.length === 0 || args.lower === undefined || args.upper === undefined) usage();
