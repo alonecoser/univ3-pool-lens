@@ -118,6 +118,7 @@ Most of the `lens/*` exports are stable. The `commands/*` ones are designed to b
 - **The fee APR estimate is rough.** It uses `feeGrowthGlobal` deltas across two blocks, which catches only fees that crossed the global counter — concentrated liquidity in volatile periods can skew this. For real numbers, use the [Uniswap V3 subgraph](https://github.com/Uniswap/v3-subgraph).
 - **No gas-cost modeling** in IL projections. Fees offset IL in practice; this tool models them separately.
 - **Custom-fee pools** (those deployed via `enableFeeAmount` with a non-canonical fee) are detected with a warning but otherwise treated normally.
+- **Forked V3 deployments** (PancakeSwap V3, etc.) — the math is the same, but the factory addresses in `chain/config.ts` are Uniswap-only. Pass any pool address directly and it'll work; the factory address is only used for discovery features which aren't implemented yet.
 
 ## Roadmap
 
