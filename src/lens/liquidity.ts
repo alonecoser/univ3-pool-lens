@@ -58,7 +58,7 @@ export async function readTickRangeBatched(
 ): Promise<TickLiquidity[]> {
   if (from > to) throw new Error("from must be <= to");
   const iface = new Interface(UNISWAP_V3_POOL_ABI);
-  const calls = [];
+  const calls: { tick: number; call: import("../util/multicall").BatchCall }[] = [];
   for (let t = from; t <= to; t += spacing) {
     calls.push({ tick: t, call: buildCall(iface, pool, "ticks", [t]) });
   }
